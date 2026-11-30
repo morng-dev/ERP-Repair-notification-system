@@ -59,7 +59,7 @@ func (h *RepairHandler) CreateRepair(c *fiber.Ctx) error {
 	}
 	req.ReportedBy = id
 
-	if err := utils.ValidateStruct(req); err != nil {
+	if err := utils.ValidateStruct(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(entities.ErrorResponse{
 			Success: false,
 			Message: "Invalid struct request",
@@ -68,7 +68,9 @@ func (h *RepairHandler) CreateRepair(c *fiber.Ctx) error {
 	}
 	if err := h.RepairService.CreateRepair(c.Context(), &req); err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(entities.ErrorResponse{
+			Success: false,
 			Message: "failed to create repair",
+			Error:   err.Error(),
 		})
 	}
 	return c.Status(fiber.StatusCreated).JSON(entities.ApiResponse{

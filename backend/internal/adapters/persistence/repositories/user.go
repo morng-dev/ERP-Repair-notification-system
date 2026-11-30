@@ -56,7 +56,7 @@ func (r *UserRepository) GetAll(ctx context.Context, page, limit int) ([]*entiti
 }
 func (r *UserRepository) GetByID(ctx context.Context, id uuid.UUID) (*entities.User, error) {
 	var user models.User
-	if err := r.db.WithContext(ctx).Preload("Role.Permissions").Preload("Role").First(&user, "id = ?", id).Error; err != nil {
+	if err := r.db.WithContext(ctx).Preload("Profession").Preload("Role.Permissions").Preload("Role").First(&user, "id = ?", id).Error; err != nil {
 		return nil, err
 	}
 	return r.modelToEntity(&user), nil
@@ -162,15 +162,16 @@ func (r *UserRepository) AddPermission(ctx context.Context, userID, permissID uu
 
 func (r *UserRepository) modelToEntity(userModel *models.User) *entities.User {
 	user := &entities.User{
-		ID:        userModel.ID,
-		Email:     userModel.Email,
-		Firsname:  userModel.FirstName,
-		Lastname:  userModel.LastName,
-		Avatar:    userModel.Avatar,
-		Active:    userModel.Active,
-		RoleID:    userModel.RoleID,
-		CreatedAt: userModel.CreatedAt,
-		UpdatedAt: userModel.UpdatedAt,
+		ID:           userModel.ID,
+		Email:        userModel.Email,
+		Firsname:     userModel.FirstName,
+		Lastname:     userModel.LastName,
+		Avatar:       userModel.Avatar,
+		Active:       userModel.Active,
+		RoleID:       userModel.RoleID,
+		ProfessionID: userModel.ProfessionID,
+		CreatedAt:    userModel.CreatedAt,
+		UpdatedAt:    userModel.UpdatedAt,
 	}
 	if userModel.RoleID != uuid.Nil && userModel.Role != nil {
 		user.Role = &entities.Role{

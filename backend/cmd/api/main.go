@@ -75,7 +75,7 @@ func main() {
 	permissionService := services.NewPermissionsService(permissionRepo, PermissionRedisRepo)
 	assetService := services.NewAssetsService(assetRepo, locationsRepo, AssetRedisRepo)
 	roleService := services.NewRoleService(roleRepo, permissionRepo)
-	repairService := services.NewRepairService(repairRepo, userRepo, notifiProducer)
+	repairService := services.NewRepairService(repairRepo, userRepo, assetRepo, notifiProducer)
 	categoryService := services.NewCategoryService(categoryRepo, profesRepo)
 	//middle ware
 	authMW := middleware.NewAuthMiddleware(cfg.JWTSecret, clientRedis, permissionService)

@@ -56,7 +56,7 @@ func (r *assetsRepositories) Create(ctx context.Context, asset *entities.Asset) 
 
 func (r *assetsRepositories) GetByID(ctx context.Context, assetID uuid.UUID) (*entities.Asset, error) {
 	var asset models.Assets
-	if err := r.db.WithContext(ctx).Preload("Category").First(asset, "id = ?", assetID).Error; err != nil {
+	if err := r.db.WithContext(ctx).Preload("Category").First(&asset, "id = ?", assetID).Error; err != nil {
 		return nil, err
 	}
 	return r.modelToEntity(&asset), nil
@@ -132,12 +132,13 @@ func (r *assetsRepositories) modelToEntity(assetModel *models.Assets) *entities.
 	}
 	if assetModel.CategoryID != uuid.Nil && assetModel.Category != nil {
 		asset.Category = &entities.Category{
-			ID:          assetModel.Category.ID,
-			Name:        assetModel.Category.Name,
-			Description: assetModel.Category.Description,
-			Image:       assetModel.Category.Image,
-			CreatedAt:   assetModel.Category.CreatedAt,
-			UpdatedAt:   assetModel.Category.UpdatedAt,
+			ID:           assetModel.Category.ID,
+			Name:         assetModel.Category.Name,
+			Description:  assetModel.Category.Description,
+			Image:        assetModel.Category.Image,
+			ProfessionID: assetModel.Category.ProfessionID,
+			CreatedAt:    assetModel.Category.CreatedAt,
+			UpdatedAt:    assetModel.Category.UpdatedAt,
 		}
 	}
 
