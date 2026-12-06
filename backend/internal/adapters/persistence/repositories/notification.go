@@ -25,7 +25,7 @@ func (r *NotificationsRepository) Create(ctx context.Context, notification *enti
 		Title:       notification.Title,
 		ReferenceID: notification.ReferenceID,
 		UserID:      notification.UserID,
-		Message:     notification.Content,
+		Content:     notification.Content,
 		Type:        notification.Type,
 		Status:      notification.Status,
 	}
@@ -44,9 +44,30 @@ func (r *NotificationsRepository) Create(ctx context.Context, notification *enti
 func (r *NotificationsRepository) UpdateStatus(ctx context.Context, notifID uuid.UUID, status *entities.UpdateStatusNotif) error {
 	return r.db.WithContext(ctx).Model(&models.Notification{}).Where("id = ?", notifID).Update("status = ?", status).Error
 }
+
+func (r *NotificationsRepository) GetNotiOwner(ctx context.Context, ownerID uuid.UUID) ([]*entities.NotificationResponse, error) {
+	var notifications []models.Notification
+	if err := r.db.WithContext(ctx).Where("owner_id = ?", ownerID).Find(&notifications).Error; err != nil {
+		return nil, err
+	}
+	var result []*entities.NotificationResponse
+	for _, notifi := range notifications {
+		result = append(result, &entities.NotificationResponse{
+			ID:        notifi.ID,
+			Title:     notifi.Title,
+			Content:   notifi.Content,
+			Type:      notifi.Type,
+			Status:    notifi.Status,
+			CreatedAt: notifi.CreatedAt,
+		})
+	}
+	return result, nil
+
+}
+
 func (r *NotificationsRepository) GetByUser(ctx context.Context, userID uuid.UUID) (*entities.Notification, error) {
 	var notif models.Notification
-	if err := r.db.WithContext(ctx).First(&notif, "user_id = ?", userID).Error; err != nil {
+	if err := r.db.WithContext(ctx).First(&notif, "user_id = ?", userID).Order("created_at DESC").Error; err != nil {
 		return nil, err
 	}
 	return &entities.Notification{
@@ -54,7 +75,7 @@ func (r *NotificationsRepository) GetByUser(ctx context.Context, userID uuid.UUI
 		Title:       notif.Title,
 		ReferenceID: notif.ReferenceID,
 		UserID:      notif.UserID,
-		Content:     notif.Message,
+		Content:     notif.Content,
 		Type:        notif.Type,
 		Status:      notif.Status,
 		CreatedAt:   notif.CreatedAt,
@@ -70,7 +91,7 @@ func (r *NotificationsRepository) GetByID(ctx context.Context, notifID uuid.UUID
 		Title:       notif.Title,
 		ReferenceID: notif.ReferenceID,
 		UserID:      notif.UserID,
-		Content:     notif.Message,
+		Content:     notif.Content,
 		Type:        notif.Type,
 		Status:      notif.Status,
 		CreatedAt:   notif.CreatedAt,

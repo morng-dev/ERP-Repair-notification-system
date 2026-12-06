@@ -21,7 +21,7 @@ type RepairManager struct {
 	cancel       context.CancelFunc
 }
 
-func NewRepairManager(kafkaAddr string, nodeID string, handler kafkaservice.RepairKafkaService) (*RepairManager, error) {
+func NewRepairManager(kafkaAddr string, handler kafkaservice.RepairKafkaService) (*RepairManager, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	writer := &kafka.Writer{
 		Addr:         kafka.TCP(kafkaAddr),

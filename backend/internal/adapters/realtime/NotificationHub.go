@@ -7,6 +7,7 @@ import (
 
 	"github.com/gofiber/websocket/v2"
 	"github.com/google/uuid"
+	"github.com/morng-dev/erp/internal/core/domain/entities"
 )
 
 var (
@@ -76,7 +77,7 @@ func (h *NotificationHub) UnregisterClient(userID string, conn *websocket.Conn) 
 	return client
 }
 
-func (h *NotificationHub) SendToUser(userID uuid.UUID, message interface{}) error {
+func (h *NotificationHub) SendToUser(userID uuid.UUID, notifi *entities.Notification) error {
 	h.mu.RLock()
 
 	client, ok := h.clients[userID.String()]
@@ -95,7 +96,7 @@ func (h *NotificationHub) SendToUser(userID uuid.UUID, message interface{}) erro
 
 	// ไม่ Block หาก Channel เต็ม
 	select {
-	case client.Send <- message:
+	case client.Send <- notifi:
 		client.mu.Unlock()
 		h.mu.RUnlock()
 		return nil

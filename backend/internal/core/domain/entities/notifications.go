@@ -21,3 +21,12 @@ type Notification struct {
 type UpdateStatusNotif struct {
 	Status string `json:"status"`
 }
+
+type NotificationResponse struct {
+	ID        uuid.UUID `json:"id"`
+	Title     string    `json:"title"`
+	Content   string    `json:"content"`
+	Type      string    `json:"type"`
+	Status    string    `json:"status"`
+	CreatedAt time.Time `json:"created_at"`
+}

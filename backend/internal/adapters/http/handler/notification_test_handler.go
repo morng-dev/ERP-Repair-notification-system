@@ -6,6 +6,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 	"github.com/morng-dev/erp/internal/adapters/realtime"
+	"github.com/morng-dev/erp/internal/core/domain/entities"
 )
 
 type NotificationTestHandler struct {
@@ -25,12 +26,11 @@ func (h *NotificationTestHandler) SendTest(c *fiber.Ctx) error {
 			"message": "invalid user ID",
 		})
 	}
-
-	err = h.notifHub.SendToUser(userID, fiber.Map{
-		"type":    "test",
-		"message": "Hello WebSocket!",
-	},
-	)
+	id, err := uuid.NewV7()
+	err = h.notifHub.SendToUser(userID, &entities.Notification{
+		ID:    id,
+		Title: "test",
+	})
 
 	if err != nil {
 		log.Println("Send notification error:", err)

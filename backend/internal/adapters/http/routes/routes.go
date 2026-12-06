@@ -110,6 +110,7 @@ func (r *Routes) SetUpRoute(app *fiber.App) {
 	asset := api.Group("/asset", r.authMW.AuthRequire())
 	asset.Get("/", r.assetHandler.GetAssetsAll, r.authMW.PermissionRequire(PermissionReadAsset))
 	asset.Post("/", r.assetHandler.CreateAsset)
+	asset.Get("/my", r.authMW.AuthRequire(), r.assetHandler.GetByOwner)
 	//repair
 	repair := api.Group("/repair", r.authMW.AuthRequire())
 	repair.Post("/", r.repairHandler.CreateRepair)
