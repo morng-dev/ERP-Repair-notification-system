@@ -44,7 +44,7 @@ func (h *NotificationHub) Register(userID uuid.UUID, conn *websocket.Conn) *Noti
 		UserID: userKey,
 		Conn:   conn,
 		Send:   make(chan interface{}, 256),
-		closed: false,
+		Closed: false,
 	}
 
 	h.clients[userKey] = client
@@ -86,10 +86,10 @@ func (h *NotificationHub) SendToUser(userID uuid.UUID, notifi *entities.Notifica
 		return ErrUserOffline
 	}
 
-	client.mu.Lock()
+	client.Mu.Lock()
 
-	if client.closed {
-		client.mu.Unlock()
+	if client.Closed {
+		client.Mu.Unlock()
 		h.mu.RUnlock()
 		return ErrUserOffline
 	}
@@ -97,12 +97,12 @@ func (h *NotificationHub) SendToUser(userID uuid.UUID, notifi *entities.Notifica
 	// ไม่ Block หาก Channel เต็ม
 	select {
 	case client.Send <- notifi:
-		client.mu.Unlock()
+		client.Mu.Unlock()
 		h.mu.RUnlock()
 		return nil
 
 	default:
-		client.mu.Unlock()
+		client.Mu.Unlock()
 		h.mu.RUnlock()
 		return ErrSendBufferFull
 	}
@@ -110,13 +110,13 @@ func (h *NotificationHub) SendToUser(userID uuid.UUID, notifi *entities.Notifica
 
 func (h *NotificationHub) closeClient(client *NotificationClient) {
 
-	client.mu.Lock()
-	defer client.mu.Unlock()
+	client.Mu.Lock()
+	defer client.Mu.Unlock()
 
-	if client.closed {
+	if client.Closed {
 		return
 	}
 
 	close(client.Send)
-	client.closed = true
+	client.Closed = true
 }
