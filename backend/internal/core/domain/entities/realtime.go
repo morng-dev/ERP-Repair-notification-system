@@ -7,9 +7,9 @@ import (
 )
 
 type NotificationHub struct {
-	userID string
-	conn   websocket.Conn
+	UserID string
+	Conn   websocket.Conn
 	Send   chan interface{}
-	mu     sync.RWMutex
-	closed bool
+	Mu     sync.RWMutex
+	Closed bool
 }

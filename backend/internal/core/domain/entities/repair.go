@@ -39,17 +39,16 @@ type Repair struct {
 	UpdatedAt  time.Time      `json:"updated_at"`
 }
 
-type RepairLogs struct {
-	ID           uuid.UUID    `json:"id"`
-	RequestID    uuid.UUID    `json:"request_id"`
-	Request      *Repair      `json:"request"`
-	TechnicianID uuid.UUID    `json:"technician_id"`
-	Technician   *User        `json:"technician"`
-	Description  string       `json:"description"`
-	Status       RepairStatus `json:"status"`
-	Timestamp    time.Time    `json:"timestamp"`
-	CreatedAt    time.Time    `json:"created_at"`
-	UpdatedAt    time.Time    `json:"updated_at"`
+type RepairLog struct {
+	ID          uuid.UUID    `json:"id" gorm:"type:uuid;primaryKey"`
+	RequestID   uuid.UUID    `json:"request_id" gorm:"type:uuid;not null;index"`
+	Request     *Repair      `json:"-" gorm:"foreignKey:RequestID"`
+	ActorID     uuid.UUID    `json:"actor_id" gorm:"type:uuid;not null"`
+	Actor       *User        `json:"actor" gorm:"foreignKey:ActorID"`
+	Description string       `json:"description" gorm:"type:text;not null"`
+	Status      RepairStatus `json:"status" gorm:"not null"`
+
+	CreatedAt time.Time `json:"created_at"`
 }
 
 type RepairRequest struct {
@@ -87,13 +86,9 @@ func (s RepairPriority) IsValid() bool {
 func CanTransition(current, next RepairStatus) bool {
 	switch current {
 	case RepairStatusPending:
-		return next == RepairStatusInProgress ||
-			next == RepairStatusCancelled
-
+		return next == RepairStatusInProgress || next == RepairStatusCancelled
 	case RepairStatusInProgress:
-		return next == RepairStatusCompleted ||
-			next == RepairStatusCancelled
-
+		return next == RepairStatusCompleted || next == RepairStatusCancelled
 	default:
 		return false
 	}

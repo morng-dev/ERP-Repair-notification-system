@@ -32,8 +32,12 @@ func (r *UserRepository) Create(ctx context.Context, user *entities.User, passwo
 		RoleID:    user.RoleID,
 	}
 
-	return r.db.WithContext(ctx).Create(userModel).Error
-
+	if err := r.db.WithContext(ctx).Create(userModel).Error; err != nil {
+		return err
+	}
+	user.CreatedAt = userModel.CreatedAt
+	user.UpdatedAt = userModel.UpdatedAt
+	return nil
 }
 
 func (r *UserRepository) GetAll(ctx context.Context, page, limit int) ([]*entities.User, int, error) {

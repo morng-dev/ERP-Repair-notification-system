@@ -31,8 +31,8 @@ type RepairLogs struct {
 	RequestID uuid.UUID `json:"request_id"`
 	Request   Repair    `gorm:"foreignKey:RequestID" json:"request,omitempty"`
 
-	TechnicianID uuid.UUID `json:"technician_id"`
-	Technician   User      `gorm:"foreignKey:TechnicianID" json:"technician,omitempty"`
+	ActorID uuid.UUID `gorm:"type:uuid;not null" json:"actor_id"`
+	Actor   *User     `gorm:"foreignKey:ActorID" json:"actor,omitempty"`
 
 	Description string    `gorm:"type:varchar(100)" json:"description"`
 	Status      string    `gorm:"type:varchar(100)" json:"status"`
