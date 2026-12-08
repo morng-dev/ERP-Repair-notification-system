@@ -13,7 +13,7 @@ type RepairLogRepository struct {
 	db *gorm.DB
 }
 
-func NewRepairLogRepository(db *gorm.DB) repositories.RepairLog {
+func NewRepairLogRepository(db *gorm.DB) repositories.RepairLogRepository {
 	return &RepairLogRepository{db: db}
 }
 

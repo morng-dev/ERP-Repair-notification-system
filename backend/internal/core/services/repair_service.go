@@ -15,23 +15,26 @@ import (
 )
 
 type RepairService struct {
-	repairRepo repositories.RepairRepository
-	userRepo   repositories.UserRepository
-	assetRepo  repositories.AssetsRepositories
-	publisher  kafkaproducer.NotificationKafkaService
+	repairRepo    repositories.RepairRepository
+	repairLogRepo repositories.RepairLogRepository
+	userRepo      repositories.UserRepository
+	assetRepo     repositories.AssetsRepositories
+	publisher     kafkaproducer.NotificationKafkaService
 }
 
 func NewRepairService(
 	repairRepo repositories.RepairRepository,
+	repairLogRepo repositories.RepairLogRepository,
 	userRepo repositories.UserRepository,
 	assetRepo repositories.AssetsRepositories,
 	publisher kafkaproducer.NotificationKafkaService,
 ) services.RepairService {
 	return &RepairService{
-		repairRepo: repairRepo,
-		userRepo:   userRepo,
-		assetRepo:  assetRepo,
-		publisher:  publisher,
+		repairRepo:    repairRepo,
+		repairLogRepo: repairLogRepo,
+		userRepo:      userRepo,
+		assetRepo:     assetRepo,
+		publisher:     publisher,
 	}
 }
 
@@ -77,6 +80,19 @@ func (s *RepairService) CreateRepair(ctx context.Context, req *entities.RepairRe
 		Priority:   entities.RepairPriorityNormal,
 	}
 	if err := s.repairRepo.Create(ctx, repair); err != nil {
+		return err
+	}
+	logID, err := uuid.NewV7()
+	if err != nil {
+		return err
+	}
+	repairLog := &entities.RepairLog{
+		ID:        logID,
+		RequestID: repair.ID,
+		ActorID:   req.ReportedBy,
+		Status:    repair.Status,
+	}
+	if err := s.repairLogRepo.Create(ctx, repairLog); err != nil {
 		return err
 	}
 	title, content := getRepairStatusMessage(repair.Status)

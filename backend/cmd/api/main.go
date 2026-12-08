@@ -61,6 +61,7 @@ func main() {
 	locationsRepo := repositories.NewLocationsRepository(db)
 	notifRepo := repositories.NewNotificationsRepository(db)
 	repairRepo := repositories.NewRepairRepository(db)
+	repairLogRepo := repositories.NewRepairLogRepository(db)
 	categoryRepo := repositories.NewCategoryRepository(db)
 	//kafkaRepo
 	notifkafkaService := kafkaservice.NewNotificationHandler(notifRepo)
@@ -75,7 +76,7 @@ func main() {
 	permissionService := services.NewPermissionsService(permissionRepo, PermissionRedisRepo)
 	assetService := services.NewAssetsService(assetRepo, locationsRepo, AssetRedisRepo)
 	roleService := services.NewRoleService(roleRepo, permissionRepo)
-	repairService := services.NewRepairService(repairRepo, userRepo, assetRepo, notifiProducer)
+	repairService := services.NewRepairService(repairRepo, repairLogRepo, userRepo, assetRepo, notifiProducer)
 	categoryService := services.NewCategoryService(categoryRepo, profesRepo)
 	//middle ware
 	authMW := middleware.NewAuthMiddleware(cfg.JWTSecret, clientRedis, permissionService)

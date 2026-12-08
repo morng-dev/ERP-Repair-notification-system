@@ -51,7 +51,7 @@ func TestUpdateStatusRepair_Success(t *testing.T) {
 	}
 	mockPublisher.On("Publish", mock.Anything, mock.AnythingOfType("*entities.Notification")).Return(nil).Once()
 
-	repairService := NewRepairService(mockRepo, nil, nil, mockPublisher)
+	repairService := NewRepairService(mockRepo, nil, nil, nil, mockPublisher)
 	mockRepo.On("UpdateStatus", mock.Anything, repairID, entities.RepairStatusInProgress).Return(nil).Once()
 	mockRepo.On("GetByID", mock.Anything, repairID).Return(repair, nil).Once()
 	err = repairService.UpdateStatusRepair(context.Background(), repairID, entities.RepairStatusInProgress)
@@ -67,6 +67,7 @@ func TestUpdateStatusRepair_InvalidStatus(t *testing.T) {
 
 	repairService := NewRepairService(
 		mockRepo,
+		nil,
 		nil,
 		nil,
 		mockPublisher,
@@ -91,6 +92,7 @@ func TestUpdateStatusRepair_GetByIDError(t *testing.T) {
 
 	repairService := NewRepairService(
 		mockRepo,
+		nil,
 		nil,
 		nil,
 		mockPublisher,
