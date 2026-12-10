@@ -77,7 +77,7 @@ func (h *NotificationHub) UnregisterClient(userID string, conn *websocket.Conn) 
 	return client
 }
 
-func (h *NotificationHub) SendToUser(userID uuid.UUID, notifi *entities.Notification) error {
+func (h *NotificationHub) SendToUser(userID uuid.UUID, notifi *entities.RealtimeEvent) error {
 	h.mu.RLock()
 
 	client, ok := h.clients[userID.String()]
@@ -107,6 +107,8 @@ func (h *NotificationHub) SendToUser(userID uuid.UUID, notifi *entities.Notifica
 		return ErrSendBufferFull
 	}
 }
+
+func (h *NotificationClient) SendMessage() error
 
 func (h *NotificationHub) closeClient(client *NotificationClient) {
 

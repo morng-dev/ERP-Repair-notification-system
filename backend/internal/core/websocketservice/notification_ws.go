@@ -26,5 +26,5 @@ func (ws *NotificationWsService) Deliver(ctx context.Context, notification *enti
 		return errors.New("notification is nil")
 	}
 
-	return ws.notifiHub.SendToUser(notification.UserID, notification)
+	return nil
 }
