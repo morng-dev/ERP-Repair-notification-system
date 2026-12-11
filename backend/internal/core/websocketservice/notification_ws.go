@@ -6,7 +6,6 @@ import (
 
 	"github.com/morng-dev/erp/internal/adapters/realtime"
 	"github.com/morng-dev/erp/internal/core/domain/entities"
-	"github.com/morng-dev/erp/internal/core/domain/ports/ws"
 )
 
 type NotificationWsService struct {

@@ -8,19 +8,18 @@ import (
 	"time"
 
 	"github.com/morng-dev/erp/internal/core/domain/entities"
-	"github.com/morng-dev/erp/internal/core/domain/ports/ws"
-
+	"github.com/morng-dev/erp/internal/core/domain/ports/websocketservice"
 	"github.com/segmentio/kafka-go"
 )
 
 type NotificationWsConsumer struct {
 	reader  *kafka.Reader
-	handler ws.NotificationWsService
+	handler websocketservice.NotificationWsService
 	ctx     context.Context
 	cancel  context.CancelFunc
 }
 
-func NewNotificationWsConsumer(kafkaAddr []string, nodeID string, handler ws.NotificationWsService) *NotificationWsConsumer {
+func NewNotificationWsConsumer(kafkaAddr []string, nodeID string, handler websocketservice.NotificationWsService) *NotificationWsConsumer {
 	ctx, cancel := context.WithCancel(context.Background())
 	reader := kafka.NewReader(kafka.ReaderConfig{
 		Brokers:           kafkaAddr,

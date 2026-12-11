@@ -2,8 +2,12 @@ package consumer
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
+	"log"
 	"time"
 
+	"github.com/morng-dev/erp/internal/core/domain/entities"
 	"github.com/segmentio/kafka-go"
 )
 
@@ -36,6 +40,27 @@ func (c *RepairConsumer) Listen() {
 		case <-c.ctx.Done():
 			return
 		default:
+		}
+		kafkaMsg, err := c.reader.ReadMessage(c.ctx)
+		if err != nil {
+			if errors.Is(err, context.Canceled) {
+				return
+			}
+			log.Printf("error to read message Kafkamessage")
+			time.Sleep(time.Second)
+			continue
+		}
+		var event entities.Event
+		if err := json.Unmarshal(kafkaMsg.Value, &event); err != nil {
+			log.Printf("failed to unmarshal repair event: %v", err)
+			continue
+		}
+		// if err := c.handler.Handle(c.ctx, &event); err != nil {
+		// 	log.Printf("failed to handle repair event: %v", err)
+		// 	continue
+		// }
+		if err := c.reader.CommitMessages(c.ctx, kafkaMsg); err != nil {
+			log.Printf("failed to commit repair message: %v", err)
 		}
 	}
 }

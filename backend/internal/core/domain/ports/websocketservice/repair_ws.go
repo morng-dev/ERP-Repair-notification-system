@@ -1,4 +1,4 @@
-package ws
+package websocketservice
 
 import (
 	"context"
@@ -6,6 +6,6 @@ import (
 	"github.com/morng-dev/erp/internal/core/domain/entities"
 )
 
-type NotificationWsService interface {
+type RepairWsService interface {
 	Deliver(ctx context.Context, notification *entities.Notification) error
 }

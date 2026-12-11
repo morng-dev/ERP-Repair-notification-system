@@ -108,8 +108,6 @@ func (h *NotificationHub) SendToUser(userID uuid.UUID, notifi *entities.Realtime
 	}
 }
 
-func (h *NotificationClient) SendMessage() error
-
 func (h *NotificationHub) closeClient(client *NotificationClient) {
 
 	client.Mu.Lock()
