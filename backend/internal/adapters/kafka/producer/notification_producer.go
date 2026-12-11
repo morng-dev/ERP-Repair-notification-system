@@ -3,6 +3,7 @@ package producer
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"time"
 
 	"github.com/morng-dev/erp/internal/core/domain/entities"
@@ -32,7 +33,7 @@ func (p *NotificationProducer) Publish(ctx context.Context, notif *entities.Noti
 	key := notif.UserID.String()
 	dataByte, err := json.Marshal(notif)
 	if err != nil {
-		return err
+		return fmt.Errorf("marshal Notification: %w", err)
 	}
 	event := &entities.Event{
 		Type: "notification",
@@ -40,7 +41,7 @@ func (p *NotificationProducer) Publish(ctx context.Context, notif *entities.Noti
 	}
 	eventByte, err := json.Marshal(event)
 	if err != nil {
-		return err
+		return fmt.Errorf("marshal Notification event: %w", err)
 	}
 	kafkaMsg := kafka.Message{
 		Topic: "notification-topic",
@@ -48,7 +49,7 @@ func (p *NotificationProducer) Publish(ctx context.Context, notif *entities.Noti
 		Key:   []byte(key),
 	}
 	if err := p.writer.WriteMessages(ctx, kafkaMsg); err != nil {
-		return err
+		return fmt.Errorf("publish repair event: %w", err)
 	}
 	return nil
 }

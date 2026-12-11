@@ -15,11 +15,11 @@ import (
 )
 
 type RepairService struct {
-	repairRepo    repositories.RepairRepository
-	repairLogRepo repositories.RepairLogRepository
-	userRepo      repositories.UserRepository
-	assetRepo     repositories.AssetsRepositories
-	publisher     kafkaproducer.NotificationKafkaService
+	repairRepo            repositories.RepairRepository
+	repairLogRepo         repositories.RepairLogRepository
+	userRepo              repositories.UserRepository
+	assetRepo             repositories.AssetsRepositories
+	notificationpublisher kafkaproducer.NotificationKafkaService
 }
 
 func NewRepairService(
@@ -27,14 +27,14 @@ func NewRepairService(
 	repairLogRepo repositories.RepairLogRepository,
 	userRepo repositories.UserRepository,
 	assetRepo repositories.AssetsRepositories,
-	publisher kafkaproducer.NotificationKafkaService,
+	notificationpublisher kafkaproducer.NotificationKafkaService,
 ) services.RepairService {
 	return &RepairService{
-		repairRepo:    repairRepo,
-		repairLogRepo: repairLogRepo,
-		userRepo:      userRepo,
-		assetRepo:     assetRepo,
-		publisher:     publisher,
+		repairRepo:            repairRepo,
+		repairLogRepo:         repairLogRepo,
+		userRepo:              userRepo,
+		assetRepo:             assetRepo,
+		notificationpublisher: notificationpublisher,
 	}
 }
 
@@ -155,7 +155,7 @@ func (s *RepairService) notify(ctx context.Context, userID uuid.UUID, repairID u
 		Status:      "unread",
 		CreatedAt:   time.Now().UTC(),
 	}
-	if err := s.publisher.Publish(ctx, notif); err != nil {
+	if err := s.notificationpublisher.Publish(ctx, notif); err != nil {
 		log.Printf("publish notification failed (user=%s): %v", userID, err)
 	}
 }

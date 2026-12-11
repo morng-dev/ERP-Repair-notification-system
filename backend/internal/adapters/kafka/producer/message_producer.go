@@ -3,6 +3,7 @@ package producer
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"time"
 
 	"github.com/morng-dev/erp/internal/core/domain/entities"
@@ -30,7 +31,7 @@ func NewMessageProducer(kafkaAddr []string) *MessageProducer {
 func (p *MessageProducer) Publish(ctx context.Context, message *entities.Message) error {
 	dataByte, err := json.Marshal(message)
 	if err != nil {
-		return err
+		return fmt.Errorf("Marshal message:%w", err)
 	}
 	event := &entities.Event{
 		Type: "message",
@@ -38,7 +39,7 @@ func (p *MessageProducer) Publish(ctx context.Context, message *entities.Message
 	}
 	eventByte, err := json.Marshal(event)
 	if err != nil {
-		return err
+		return fmt.Errorf("Mashal message event: %w", err)
 	}
 	keyConv := GetConv(message.SenderID.String(), message.ReceiverID.String())
 	kafkaMsg := kafka.Message{
@@ -46,7 +47,11 @@ func (p *MessageProducer) Publish(ctx context.Context, message *entities.Message
 		Key:   []byte(keyConv),
 		Value: eventByte,
 	}
-	return p.writer.WriteMessages(ctx, kafkaMsg)
+	err = p.writer.WriteMessages(ctx, kafkaMsg)
+	if err != nil {
+		return fmt.Errorf("publish message event: %w", err)
+	}
+	return nil
 }
 
 func (p *MessageProducer) Close() error {
