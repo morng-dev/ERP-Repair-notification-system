@@ -42,12 +42,18 @@ func main() {
 	repairHub := realtime.NewRepairHub(cfg.NodeID)
 
 	notifWsService := websocketservice.NewNotificationWsService(notifHub)
+	RepairWsService := websocketservice.NewRepairWsService(repairHub)
 	//ws handler
 	notiWebsocket := ws.NewWebSocketHandler(notifHub)
 	notifWSConsumer := consumer.NewNotificationWsConsumer(
 		cfg.KafkaBrokers,
 		cfg.NodeID,
 		notifWsService,
+	)
+	repairWsConsumer := consumer.NewRepairConsumer(
+		cfg.KafkaBrokers,
+		cfg.NodeID,
+		RepairWsService,
 	)
 	//redis cache
 	userRedisRepo := redis.NewUserRedisRepo(clientRedis)
@@ -93,6 +99,7 @@ func main() {
 	categoryHandler := handler.NewCategoryHandler(categoryService)
 	go notifiConsumer.Listen()
 	go notifWSConsumer.Listen()
+	go repairWsConsumer.Listen()
 	app := fiber.New(fiber.Config{
 		ProxyHeader:             fiber.HeaderXForwardedFor,
 		EnableTrustedProxyCheck: true,
@@ -149,6 +156,7 @@ func main() {
 		<-sigchan
 		notifiConsumer.Close()
 		notifWSConsumer.Close()
+		repairWsConsumer.Close()
 		log.Println("shutting down graacfully...")
 
 		if err := app.ShutdownWithTimeout(15 * time.Second); err != nil {

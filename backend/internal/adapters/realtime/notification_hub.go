@@ -117,6 +117,6 @@ func (h *NotificationHub) closeClient(client *NotificationClient) {
 		return
 	}
 
-	close(client.Send)
 	client.Closed = true
+	close(client.Send)
 }

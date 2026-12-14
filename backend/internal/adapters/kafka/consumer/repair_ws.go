@@ -29,9 +29,10 @@ func NewRepairConsumer(kafkaAddr []string, nodeID string, handler websocketservi
 		HeartbeatInterval: time.Second,
 	})
 	repair := &RepairConsumer{
-		reader: reader,
-		ctx:    ctx,
-		cancel: cancel,
+		reader:  reader,
+		handler: handler,
+		ctx:     ctx,
+		cancel:  cancel,
 	}
 	return repair
 }
@@ -43,7 +44,7 @@ func (c *RepairConsumer) Listen() {
 			return
 		default:
 		}
-		kafkaMsg, err := c.reader.ReadMessage(c.ctx)
+		kafkaMsg, err := c.reader.FetchMessage(c.ctx)
 		if err != nil {
 			if errors.Is(err, context.Canceled) {
 				return
@@ -57,17 +58,28 @@ func (c *RepairConsumer) Listen() {
 			log.Printf("failed to unmarshal repair event: %v", err)
 			continue
 		}
-		if event.Type != "repair" {
-			log.Printf("skip unsupported event type: %s", event.Type)
+		eventType := entities.EventType(event.Type)
 
+		switch eventType {
+		case entities.EventRepairCreated,
+			entities.EventRepairUpdated,
+			entities.EventRepairAssigned,
+			entities.EventRepairStatusChanged:
+		default:
+			log.Printf("skip unsupported event type: %s", event.Type)
 			if err := c.reader.CommitMessages(c.ctx, kafkaMsg); err != nil {
 				log.Printf("failed to commit skipped message: %v", err)
 				return
 			}
+
 			continue
 		}
 		var repair entities.Repair
-		if err := c.handler.Deliver(c.ctx, &repair); err != nil {
+		if err := json.Unmarshal(event.Data, &repair); err != nil {
+			log.Printf("failed to unmarshal repair data: %v", err)
+			continue
+		}
+		if err := c.handler.Deliver(c.ctx, eventType, &repair); err != nil {
 			log.Printf("failed to handle repair event: %v", err)
 			continue
 		}
@@ -75,4 +87,15 @@ func (c *RepairConsumer) Listen() {
 			log.Printf("failed to commit repair message: %v", err)
 		}
 	}
+}
+
+func (c *RepairConsumer) Close() {
+	log.Println("RepairConsumer stoping")
+	c.cancel()
+	if c.reader != nil {
+		if err := c.reader.Close(); err != nil {
+			log.Printf("failed to close kafka reader: %v", err)
+		}
+	}
+	log.Println("RepairConsumer stoped")
 }

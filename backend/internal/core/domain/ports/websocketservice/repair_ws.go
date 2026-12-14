@@ -7,5 +7,5 @@ import (
 )
 
 type RepairWsService interface {
-	Deliver(ctx context.Context, repair *entities.Repair) error
+	Deliver(ctx context.Context, eventType entities.EventType, repair *entities.Repair) error
 }

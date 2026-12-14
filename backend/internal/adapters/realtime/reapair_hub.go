@@ -1,6 +1,7 @@
 package realtime
 
 import (
+	"errors"
 	"sync"
 
 	"github.com/gofiber/websocket/v2"
@@ -54,6 +55,32 @@ func (h *RepairHub) UnregisterClient(userID uuid.UUID, conn *websocket.Conn) *Cl
 	return client
 }
 
+func (h *RepairHub) SendToUser(userID uuid.UUID, message interface{}) error {
+	h.mu.RLock()
+	userKey := userID.String()
+	client, ok := h.client[userKey]
+
+	h.mu.RUnlock()
+
+	if !ok {
+		return errors.New("user is offline")
+	}
+
+	client.Mu.Lock()
+	defer client.Mu.Unlock()
+
+	if client.Closed {
+		return errors.New("client is closed")
+	}
+
+	select {
+	case client.Send <- message:
+		return nil
+	default:
+		return errors.New("send buffer is full")
+	}
+}
+
 func (h *RepairHub) closeClient(Client *Client) {
 	Client.Mu.Lock()
 	defer Client.Mu.Unlock()
@@ -61,6 +88,6 @@ func (h *RepairHub) closeClient(Client *Client) {
 	if Client.Closed {
 		return
 	}
-	close(Client.Send)
 	Client.Closed = true
+	close(Client.Send)
 }

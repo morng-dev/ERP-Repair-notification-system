@@ -21,7 +21,7 @@ type Routes struct {
 	roleHandler        *handler.RoleHandler
 	repairHandler      *handler.RepairHandler
 	categoryHandler    *handler.CategoryHandler
-	wsHandler          *ws.WebSocketHandler
+	NotifiWsHandler    *ws.NotificationWsHandler
 }
 
 func NewRoutes(
@@ -35,7 +35,7 @@ func NewRoutes(
 	roleHandler *handler.RoleHandler,
 	repairHandler *handler.RepairHandler,
 	categoryHandler *handler.CategoryHandler,
-	wsHandler *ws.WebSocketHandler,
+	NotifiWsHandler *ws.NotificationWsHandler,
 
 ) *Routes {
 	return &Routes{
@@ -48,7 +48,7 @@ func NewRoutes(
 		roleHandler:        roleHandler,
 		repairHandler:      repairHandler,
 		categoryHandler:    categoryHandler,
-		wsHandler:          wsHandler,
+		NotifiWsHandler:    NotifiWsHandler,
 	}
 }
 
@@ -89,7 +89,7 @@ func (r *Routes) SetUpRoute(app *fiber.App) {
 	auth.Post("/reset-password", r.authHandler.ResetPassword)
 	auth.Post("/change-password", r.ratelimitMW.RatelimitRequest(5, Ratelimitchangepassword, 30*time.Minute), r.authMW.AuthRequire(), r.authHandler.Changepassword)
 	//ws
-	api.Get("/ws/notifications", r.authMW.AuthRequire(), middleware.WebSocketMiddleware(), websocket.New(r.wsHandler.Handle))
+	api.Get("/ws/notifications", r.authMW.AuthRequire(), middleware.WebSocketMiddleware(), websocket.New(r.NotifiWsHandler.Handle))
 	//user
 	user := api.Group("/user")
 	user.Get("/", r.authMW.Rolerequire(RoleAdmin), r.userHandler.GetUser)
