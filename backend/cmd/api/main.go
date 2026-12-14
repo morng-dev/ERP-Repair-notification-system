@@ -39,6 +39,7 @@ func main() {
 	mailer := mail.NewSmtpMailer(cfg.SMTP_HOST, cfg.SMTP_USERNAME, cfg.SMTP_PASSWORD, cfg.SMTP_FROM, cfg.APPURL, cfg.SMTP_PORT)
 	//ws
 	notifHub := realtime.NewNotificationHub(cfg.NodeID)
+	repairHub := realtime.NewRepairHub(cfg.NodeID)
 
 	notifWsService := websocketservice.NewNotificationWsService(notifHub)
 	//ws handler

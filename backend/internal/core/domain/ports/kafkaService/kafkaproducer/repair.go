@@ -1,4 +1,4 @@
-package kafkaservice
+package kafkaproducer
 
 import (
 	"context"
@@ -7,5 +7,5 @@ import (
 )
 
 type RepairKafkaService interface {
-	DeliverRepair(ctx context.Context, repair *entities.Repair) error
+	Publish(ctx context.Context, repair *entities.Repair) error
 }

@@ -2,6 +2,9 @@ package realtime
 
 import (
 	"sync"
+
+	"github.com/gofiber/websocket/v2"
+	"github.com/google/uuid"
 )
 
 type RepairHub struct {
@@ -16,4 +19,48 @@ func NewRepairHub(nodeID string) *RepairHub {
 		nodeID: nodeID,
 	}
 	return hub
+}
+
+func (h *RepairHub) Register(userID uuid.UUID, conn *websocket.Conn) *Client {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+
+	userkey := userID.String()
+
+	client := &Client{
+		UserID: userkey,
+		Conn:   conn,
+		Send:   make(chan interface{}),
+		Closed: false,
+	}
+	h.client[userkey] = client
+	return client
+}
+
+func (h *RepairHub) UnregisterClient(userID uuid.UUID, conn *websocket.Conn) *Client {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+
+	userKey := userID.String()
+	client, ok := h.client[userKey]
+	if !ok {
+		return nil
+	}
+	if client.Conn != conn {
+		return nil
+	}
+	h.closeClient(client)
+	delete(h.client, userKey)
+	return client
+}
+
+func (h *RepairHub) closeClient(Client *Client) {
+	Client.Mu.Lock()
+	defer Client.Mu.Unlock()
+
+	if Client.Closed {
+		return
+	}
+	close(Client.Send)
+	Client.Closed = true
 }

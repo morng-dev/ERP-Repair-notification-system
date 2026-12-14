@@ -6,13 +6,14 @@ import (
 
 	"github.com/morng-dev/erp/internal/adapters/realtime"
 	"github.com/morng-dev/erp/internal/core/domain/entities"
+	"github.com/morng-dev/erp/internal/core/domain/ports/websocketservice"
 )
 
 type NotificationWsService struct {
 	notifiHub *realtime.NotificationHub
 }
 
-func NewNotificationWsService(notifiHub *realtime.NotificationHub) ws.NotificationWsService {
+func NewNotificationWsService(notifiHub *realtime.NotificationHub) websocketservice.NotificationWsService {
 	return &NotificationWsService{notifiHub: notifiHub}
 }
 
