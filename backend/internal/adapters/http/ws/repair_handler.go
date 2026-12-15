@@ -1,6 +1,8 @@
 package ws
 
-import "github.com/morng-dev/erp/internal/adapters/realtime"
+import (
+	"github.com/morng-dev/erp/internal/adapters/realtime"
+)
 
 type RepairWsHandler struct {
 	repairHub *realtime.RepairHub

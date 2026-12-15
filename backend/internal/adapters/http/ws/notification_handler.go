@@ -14,17 +14,17 @@ const (
 	pingPeriod     = 54 * time.Second
 )
 
-type WebSocketHandler struct {
+type NotificationWsHandler struct {
 	notifHub *realtime.NotificationHub
 }
 
-func NewWebSocketHandler(notifHub *realtime.NotificationHub) *WebSocketHandler {
-	return &WebSocketHandler{
+func NewWebSocketHandler(notifHub *realtime.NotificationHub) *NotificationWsHandler {
+	return &NotificationWsHandler{
 		notifHub: notifHub,
 	}
 }
 
-func (h *WebSocketHandler) Handle(conn *websocket.Conn) {
+func (h *NotificationWsHandler) Handle(conn *websocket.Conn) {
 	userIDValue := conn.Locals("userID")
 
 	userID, ok := userIDValue.(uuid.UUID)
@@ -44,7 +44,7 @@ func (h *WebSocketHandler) Handle(conn *websocket.Conn) {
 	h.readPump(client)
 }
 
-func (h *WebSocketHandler) readPump(client *realtime.NotificationClient) {
+func (h *NotificationWsHandler) readPump(client *realtime.NotificationClient) {
 	conn := client.Conn
 
 	conn.SetReadLimit(maxMessageSize)
@@ -62,7 +62,7 @@ func (h *WebSocketHandler) readPump(client *realtime.NotificationClient) {
 	}
 }
 
-func (h *WebSocketHandler) writePump(client *realtime.NotificationClient) {
+func (h *NotificationWsHandler) writePump(client *realtime.NotificationClient) {
 	conn := client.Conn
 
 	ticker := time.NewTicker(pingPeriod)
@@ -83,10 +83,7 @@ func (h *WebSocketHandler) writePump(client *realtime.NotificationClient) {
 			}
 
 		case <-ticker.C:
-			if err := conn.WriteMessage(
-				websocket.PingMessage,
-				nil,
-			); err != nil {
+			if err := conn.WriteMessage(websocket.PingMessage, nil); err != nil {
 				return
 			}
 		}
