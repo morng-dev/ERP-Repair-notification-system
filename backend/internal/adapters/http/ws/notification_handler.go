@@ -37,7 +37,7 @@ func (h *NotificationWsHandler) Handle(conn *websocket.Conn) {
 	go h.writePump(client)
 	// Read Pump ทำหน้าที่อ่านข้อมูลและรอ Disconnect
 	defer func() {
-		h.notifHub.UnregisterClient(userID.String(), conn)
+		h.notifHub.UnregisterClient(userID, conn)
 		conn.Close()
 	}()
 

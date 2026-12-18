@@ -54,12 +54,12 @@ func (h *NotificationHub) Register(userID uuid.UUID, conn *websocket.Conn) *Noti
 	return client
 }
 
-func (h *NotificationHub) UnregisterClient(userID string, conn *websocket.Conn) *NotificationClient {
+func (h *NotificationHub) UnregisterClient(userID uuid.UUID, conn *websocket.Conn) *NotificationClient {
 
 	h.mu.Lock()
 	defer h.mu.Unlock()
 
-	client, ok := h.clients[userID]
+	client, ok := h.clients[userID.String()]
 	if !ok {
 		return nil
 	}
@@ -70,7 +70,7 @@ func (h *NotificationHub) UnregisterClient(userID string, conn *websocket.Conn) 
 
 	h.closeClient(client)
 
-	delete(h.clients, userID)
+	delete(h.clients, userID.String())
 
 	log.Printf("Notification user %s disconnected from node %s", userID, h.nodeID)
 
