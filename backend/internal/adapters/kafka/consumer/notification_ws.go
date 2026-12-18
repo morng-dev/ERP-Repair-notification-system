@@ -49,7 +49,11 @@ func (c *NotificationWsConsumer) Listen() {
 			if errors.Is(err, context.Canceled) {
 				return
 			}
-			log.Printf("error to read kafka message :%v", err)
+			log.Printf(
+				"error to read kafka message: type=%T error=%v",
+				err,
+				err,
+			)
 			time.Sleep(time.Second)
 			continue
 		}

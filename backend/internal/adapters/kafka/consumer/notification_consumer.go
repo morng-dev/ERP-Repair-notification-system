@@ -51,7 +51,12 @@ func (c *NotificationConsumer) Listen() {
 			if errors.Is(err, context.Canceled) {
 				return
 			}
-			log.Printf("error to read kafka message :%v", err)
+			log.Printf(
+				"error to read kafka message: type=%T error=%v",
+				err,
+				err,
+			)
+			time.Sleep(time.Second)
 			select {
 			case <-c.ctx.Done():
 				return
@@ -61,11 +66,23 @@ func (c *NotificationConsumer) Listen() {
 		}
 		var event entities.Event
 		if err := json.Unmarshal(kafkaMsg.Value, &event); err != nil {
-			log.Printf("Error unmarshaling event : %v", err)
+			log.Printf("invalid event JSON: %v", err)
+
+			if commitErr := c.reader.CommitMessages(c.ctx, kafkaMsg); commitErr != nil {
+				log.Printf("failed to commit invalid message: %v", commitErr)
+				return
+			}
+
 			continue
 		}
 		if event.Type != "notification" {
 			log.Printf("unknown event type: %s", event.Type)
+
+			if commitErr := c.reader.CommitMessages(c.ctx, kafkaMsg); commitErr != nil {
+				log.Printf("failed to commit unsupported event: %v", commitErr)
+				return
+			}
+
 			continue
 		}
 		var notification entities.Notification

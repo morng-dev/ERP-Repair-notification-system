@@ -28,10 +28,14 @@ func (h *RepairHub) Register(userID uuid.UUID, conn *websocket.Conn) *Client {
 
 	userkey := userID.String()
 
+	if oldClient, ok := h.client[userkey]; ok {
+		h.closeClient(oldClient)
+		oldClient.Conn.Close()
+	}
 	client := &Client{
 		UserID: userkey,
 		Conn:   conn,
-		Send:   make(chan interface{}),
+		Send:   make(chan interface{}, 256),
 		Closed: false,
 	}
 	h.client[userkey] = client

@@ -45,6 +45,7 @@ func main() {
 	RepairWsService := websocketservice.NewRepairWsService(repairHub)
 	//ws handler
 	notiWebsocket := ws.NewWebSocketHandler(notifHub)
+	repairWebsocket := ws.NewRepairWsHandler(repairHub)
 	notifWSConsumer := consumer.NewNotificationWsConsumer(
 		cfg.KafkaBrokers,
 		cfg.NodeID,
@@ -148,6 +149,7 @@ func main() {
 		repairHandler,
 		categoryHandler,
 		notiWebsocket,
+		repairWebsocket,
 	)
 	routes.SetUpRoute(app)
 
