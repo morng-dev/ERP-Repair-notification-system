@@ -19,7 +19,8 @@ type RepairService struct {
 	repairLogRepo         repositories.RepairLogRepository
 	userRepo              repositories.UserRepository
 	assetRepo             repositories.AssetsRepositories
-	notificationpublisher kafkaproducer.NotificationKafkaService
+	notificationPublisher kafkaproducer.NotificationKafkaService
+	repairPublisher       kafkaproducer.RepairKafkaService
 }
 
 func NewRepairService(
@@ -27,14 +28,16 @@ func NewRepairService(
 	repairLogRepo repositories.RepairLogRepository,
 	userRepo repositories.UserRepository,
 	assetRepo repositories.AssetsRepositories,
-	notificationpublisher kafkaproducer.NotificationKafkaService,
+	notificationPublisher kafkaproducer.NotificationKafkaService,
+	repairPublisher kafkaproducer.RepairKafkaService,
 ) services.RepairService {
 	return &RepairService{
 		repairRepo:            repairRepo,
 		repairLogRepo:         repairLogRepo,
 		userRepo:              userRepo,
 		assetRepo:             assetRepo,
-		notificationpublisher: notificationpublisher,
+		notificationPublisher: notificationPublisher,
+		repairPublisher:       repairPublisher,
 	}
 }
 
@@ -70,6 +73,7 @@ func (s *RepairService) CreateRepair(ctx context.Context, req *entities.RepairRe
 			return errors.New("technician profession does not match asset category")
 		}
 	}
+
 	repair := &entities.Repair{
 		ID:         id,
 		Title:      req.Title,
@@ -95,6 +99,7 @@ func (s *RepairService) CreateRepair(ctx context.Context, req *entities.RepairRe
 	if err := s.repairLogRepo.Create(ctx, repairLog); err != nil {
 		return err
 	}
+	s.publishRepairEvent(ctx, repair, entities.EventRepairCreated)
 	title, content := getRepairStatusMessage(repair.Status)
 	s.notify(ctx, repair.ReportedBy, repair.ID, "repair_created", title, content)
 
@@ -155,8 +160,14 @@ func (s *RepairService) notify(ctx context.Context, userID uuid.UUID, repairID u
 		Status:      "unread",
 		CreatedAt:   time.Now().UTC(),
 	}
-	if err := s.notificationpublisher.Publish(ctx, notif); err != nil {
+	if err := s.notificationPublisher.Publish(ctx, notif); err != nil {
 		log.Printf("publish notification failed (user=%s): %v", userID, err)
+	}
+}
+
+func (s *RepairService) publishRepairEvent(ctx context.Context, repair *entities.Repair, eventType entities.EventType) {
+	if err := s.repairPublisher.Publish(ctx, repair, eventType); err != nil {
+		log.Printf("publish repair event failed (repair=%s, type=%s): %v", repair.ID, eventType, err)
 	}
 }
 

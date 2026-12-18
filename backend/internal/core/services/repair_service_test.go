@@ -51,7 +51,7 @@ func TestUpdateStatusRepair_Success(t *testing.T) {
 	}
 	mockPublisher.On("Publish", mock.Anything, mock.AnythingOfType("*entities.Notification")).Return(nil).Once()
 
-	repairService := NewRepairService(mockRepo, nil, nil, nil, mockPublisher)
+	repairService := NewRepairService(mockRepo, nil, nil, nil, mockPublisher, nil)
 	mockRepo.On("UpdateStatus", mock.Anything, repairID, entities.RepairStatusInProgress).Return(nil).Once()
 	mockRepo.On("GetByID", mock.Anything, repairID).Return(repair, nil).Once()
 	err = repairService.UpdateStatusRepair(context.Background(), repairID, entities.RepairStatusInProgress)
@@ -71,6 +71,7 @@ func TestUpdateStatusRepair_InvalidStatus(t *testing.T) {
 		nil,
 		nil,
 		mockPublisher,
+		nil,
 	)
 
 	// Act: ส่ง Status ที่ไม่ถูกต้อง
@@ -96,6 +97,7 @@ func TestUpdateStatusRepair_GetByIDError(t *testing.T) {
 		nil,
 		nil,
 		mockPublisher,
+		nil,
 	)
 
 	// TODO: กำหนดให้ GetByID คืน Error

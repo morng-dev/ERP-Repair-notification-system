@@ -12,14 +12,14 @@ import (
 	"github.com/segmentio/kafka-go"
 )
 
-type RepairConsumer struct {
+type RepairWsConsumer struct {
 	reader  *kafka.Reader
 	handler websocketservice.RepairWsService
 	ctx     context.Context
 	cancel  context.CancelFunc
 }
 
-func NewRepairConsumer(kafkaAddr []string, nodeID string, handler websocketservice.RepairWsService) *RepairConsumer {
+func NewRepairWsConsumer(kafkaAddr []string, nodeID string, handler websocketservice.RepairWsService) *RepairWsConsumer {
 	ctx, cancel := context.WithCancel(context.Background())
 	reader := kafka.NewReader(kafka.ReaderConfig{
 		Brokers:           kafkaAddr,
@@ -28,7 +28,7 @@ func NewRepairConsumer(kafkaAddr []string, nodeID string, handler websocketservi
 		MaxBytes:          10e6,
 		HeartbeatInterval: time.Second,
 	})
-	repair := &RepairConsumer{
+	repair := &RepairWsConsumer{
 		reader:  reader,
 		handler: handler,
 		ctx:     ctx,
@@ -37,7 +37,7 @@ func NewRepairConsumer(kafkaAddr []string, nodeID string, handler websocketservi
 	return repair
 }
 
-func (c *RepairConsumer) Listen() {
+func (c *RepairWsConsumer) Listen() {
 	for {
 		select {
 		case <-c.ctx.Done():
@@ -89,7 +89,7 @@ func (c *RepairConsumer) Listen() {
 	}
 }
 
-func (c *RepairConsumer) Close() {
+func (c *RepairWsConsumer) Close() {
 	log.Println("RepairConsumer stoping")
 	c.cancel()
 	if c.reader != nil {

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/morng-dev/erp/internal/core/domain/entities"
+	"github.com/morng-dev/erp/internal/core/domain/ports/kafkaService/kafkaproducer"
 	"github.com/segmentio/kafka-go"
 )
 
@@ -15,7 +16,9 @@ type RepairProducer struct {
 	writer *kafka.Writer
 }
 
-func NewRepairProducer(kafkaAddr []string) *RepairProducer {
+var _ kafkaproducer.RepairKafkaService = (*RepairProducer)(nil)
+
+func NewRepairProducer(kafkaAddr ...string) *RepairProducer {
 	writer := &kafka.Writer{
 		Addr:         kafka.TCP(kafkaAddr...),
 		Balancer:     &kafka.Hash{},

@@ -50,7 +50,7 @@ func main() {
 		cfg.NodeID,
 		notifWsService,
 	)
-	repairWsConsumer := consumer.NewRepairConsumer(
+	repairWsConsumer := consumer.NewRepairWsConsumer(
 		cfg.KafkaBrokers,
 		cfg.NodeID,
 		RepairWsService,
@@ -72,18 +72,20 @@ func main() {
 	categoryRepo := repositories.NewCategoryRepository(db)
 	//kafkaRepo
 	notifkafkaService := kafkaservice.NewNotificationHandler(notifRepo)
+
 	//kafka producer
 	notifiProducer := producer.NewNotificationProducer(cfg.KafkaBrokers...)
+	repairProducer := producer.NewRepairProducer(cfg.KafkaBrokers...)
 	//kafka consumer
 	notifiConsumer := consumer.NewNotificationConsumer(cfg.KafkaBrokers, notifkafkaService)
-
+	//service
 	authrService := services.NewAuthService(userRepo, roleRepo, userRedisRepo, mailer)
 	userService := services.NewUserService(userRepo, userRedisRepo)
 	profesService := services.NewProfessionsService(profesRepo)
 	permissionService := services.NewPermissionsService(permissionRepo, PermissionRedisRepo)
 	assetService := services.NewAssetsService(assetRepo, locationsRepo, AssetRedisRepo)
 	roleService := services.NewRoleService(roleRepo, permissionRepo)
-	repairService := services.NewRepairService(repairRepo, repairLogRepo, userRepo, assetRepo, notifiProducer)
+	repairService := services.NewRepairService(repairRepo, repairLogRepo, userRepo, assetRepo, notifiProducer, repairProducer)
 	categoryService := services.NewCategoryService(categoryRepo, profesRepo)
 	//middle ware
 	authMW := middleware.NewAuthMiddleware(cfg.JWTSecret, clientRedis, permissionService)

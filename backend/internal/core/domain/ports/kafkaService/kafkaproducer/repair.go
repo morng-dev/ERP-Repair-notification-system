@@ -7,5 +7,5 @@ import (
 )
 
 type RepairKafkaService interface {
-	Publish(ctx context.Context, repair *entities.Repair) error
+	Publish(ctx context.Context, repair *entities.Repair, eventType entities.EventType) error
 }
